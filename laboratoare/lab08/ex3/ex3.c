@@ -22,6 +22,30 @@ int main (int argc, char *argv[])
     // ROOT process generates the values for the full vector.
     // Scatter the vector to all processes.
 
+    if (rank == 0) {
+        v_send = (int*) malloc(num_elements * sizeof(int));
+
+        if (!v_send) {
+            perror("malloc");
+            exit(-1);
+        }
+
+        for (int i = 0; i < num_elements; i++) {
+            v_send[i] = i;
+        }
+    }
+
+    MPI_Scatter(
+        v_send, 
+        MULTI, 
+        MPI_INT, 
+        v_recv, 
+        MULTI, 
+        MPI_INT, 
+        ROOT, 
+        MPI_COMM_WORLD
+    );
+
     /*
      * Prints the values received after scatter.
      * NOTE: If MULTI changed, also change this line.
@@ -32,6 +56,32 @@ int main (int argc, char *argv[])
     // Each process increments the values of the partial vector received.
     // Gathers the values from all the processes.
     // The ROOT process prints the elements received.
+
+    for (int i = 0; i < MULTI; i++) {
+        v_recv[i] += rank;
+    }
+
+    MPI_Gather(
+        v_recv,
+        MULTI,
+        MPI_INT,
+        v_send,
+        MULTI,
+        MPI_INT,
+        ROOT,
+        MPI_COMM_WORLD
+    );
+
+    if (rank == 0) {
+        printf("Final vector:\n");
+        for (int i = 0; i < num_elements; i++) {
+            printf("%d ", v_send[i]);
+        }
+
+        printf("\n");
+
+        free(v_send);
+    }
 
     MPI_Finalize();
 

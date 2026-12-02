@@ -18,17 +18,32 @@ int main (int argc, char *argv[])
         // Generate a random number.
         // Send the number to the next process.
 
+        int x = 42;
+
+        MPI_Send(&x, 1, MPI_INT, 1, 777, MPI_COMM_WORLD);
+        MPI_Recv(&recv_num, 1, MPI_INT, numtasks - 1, MPI_ANY_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  
+
     } else if (rank == numtasks - 1) {
         // Last process close the circle.
         // Receives the number from the previous process.
         // Increments the number.
         // Sends the number to the first process.
 
+        MPI_Recv(&recv_num, 1, MPI_INT, rank - 1, MPI_ANY_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  
+        recv_num += 2;
+        MPI_Send(&recv_num, 1, MPI_INT, 0, 777, MPI_COMM_WORLD);
+
+        printf("A revenit x = %d\n", recv_num);
+
     } else {
         // Middle process.
         // Receives the number from the previous process.
         // Increments the number.
         // Sends the number to the next process.
+
+        MPI_Recv(&recv_num, 1, MPI_INT, rank - 1, MPI_ANY_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  
+        recv_num += 2;
+        MPI_Send(&recv_num, 1, MPI_INT, (rank + 1) % numtasks, 777, MPI_COMM_WORLD);
 
     }
 
