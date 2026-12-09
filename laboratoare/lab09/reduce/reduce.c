@@ -15,7 +15,15 @@ int main (int argc, char *argv[])
     int value = rank;
 
     for (int i = 2; i <= procs; i *= 2) {
-        // TODO
+        if (rank % i == 0) {
+            // receiver: collect the partial sum from the partner i/2 to the right
+            int recv_value;
+            MPI_Recv(&recv_value, 1, MPI_INT, rank + i / 2, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            value += recv_value;
+        } else if (rank % i == i / 2) {
+            // sender: pass the partial sum to the partner i/2 to the left
+            MPI_Send(&value, 1, MPI_INT, rank - i / 2, 0, MPI_COMM_WORLD);
+        }
     }
 
     if (rank == MASTER) {
